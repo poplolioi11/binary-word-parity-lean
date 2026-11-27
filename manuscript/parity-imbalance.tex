@@ -1,0 +1,282 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={The first parity imbalance for binary pattern avoidance},
+  pdfauthor={Chen-Yu Chu (research direction)},
+  pdfsubject={An exact formula and a Lean 4 formalization}
+}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{The first parity imbalance for binary pattern avoidance}
+\author{Chen-Yu Chu\\[2pt]\small Research direction}
+\date{28 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fix a nonempty binary word \(f\) of length \(m\). Among the binary words of
+length \(n\) that avoid \(f\), let \(A_n\) be the number with an even number of
+ones minus the number with an odd number. Let \(p\) be the least positive
+period of \(f\) and include \(m\) among its periods. If \(r\) is the least
+period that is not a multiple of \(p\), then \(m+p+r\) is the first length
+for which \(\lvert A_n\rvert\ge 2\), and the absolute difference at that
+length is exactly \(2\). If all periods are multiples of \(p\), then
+\(\lvert A_n\rvert\le 1\) for every \(n\). The formula yields the converse
+asked for in Ilić, Klavžar, and Rho's Conjecture~5. We prove the formula
+using a signed generating function and give an accompanying Lean 4
+formalization.
+\end{abstract}
+
+\section{Definitions and result}
+
+Let \(f=f_0f_1\cdots f_{m-1}\) be a nonempty word over \(\{0,1\}\). A word
+\emph{avoids} \(f\) if none of its contiguous substrings equals \(f\).
+For \(n\ge 0\), the \emph{parity index} \(A_n=A_n(f)\) is the number of
+length-\(n\) words that avoid \(f\) and contain an even number of ones,
+minus the number that avoid \(f\) and contain an odd number of ones.
+In particular \(A_0=1\). We call \(d\in\{1,\dots,m\}\) a \emph{period}
+of \(f\) if \(f_i=f_{i+d}\) for every \(0\le i<m-d\). Thus \(m\) is
+always a period. A word is \emph{unbordered} if it has no nonempty
+proper prefix that is also a suffix.
+
+\begin{theorem}\label{thm:main}
+Let \(p\) be the least positive period of \(f\). If \(f\) has a period
+that is not a multiple of \(p\), let \(r\) be the least such period.
+Then
+\[
+  \min\{n\ge 0:\lvert A_n\rvert\ge 2\}=m+p+r,
+  \qquad \lvert A_{m+p+r}\rvert=2.
+\]
+If all periods of \(f\) are multiples of \(p\), then
+\(\lvert A_n\rvert\le 1\) for every \(n\ge 0\).
+\end{theorem}
+
+Ilić, Klavžar, and Rho introduced the parity index in the study of
+generalized Fibonacci cubes. Their Theorem~2 proves that powers of
+unbordered words have \(\lvert A_n\rvert\le 1\) at every length, and
+their Conjecture~5 asks for the converse. Their Theorem~3 gives the
+first imbalance for the family \(0^a10^a\). They also study
+three-block words and identify the bivariate autocorrelation
+generating function as a possible approach to the conjecture
+\cite[Sections 2--5]{IKR}.
+The avoidance formula and its derivation from first occurrences
+appear in Baccherini, Merlini, and Sprugnoli
+\cite[Equations (2.1), (2.2), (3.1), and (3.2)]{BMS}.
+Section~\ref{sec:signed} gives the signed specialization. The
+coefficient argument in Section~\ref{sec:proof} determines the
+first imbalance for an arbitrary forbidden word.
+
+\section{The signed avoidance generating function}\label{sec:signed}
+
+For a word \(x\), write \(w(x)=(-1)^{\#_1(x)}\), where \(\#_1(x)\)
+counts its ones. This weight is multiplicative under concatenation.
+Let \(A(z)=\sum_{n\ge 0} A_nz^n\). Let \(B(z)\) be the generating
+function with the same weights for words whose first occurrence of
+\(f\) ends at the last position. Appending either \(0\) or \(1\) to
+each word that avoids \(f\) produces each nonempty word counted by
+\(A\) or \(B\) exactly once. For a fixed prefix these two extensions
+have opposite weights. Consequently,
+\[
+  A+B=1.
+\]
+
+Put \(\varepsilon=w(f)\). Let \(C(z)\) have constant term \(1\).
+For each period \(0<d<m\), put the weight of the length-\(d\) suffix
+of \(f\) at degree \(d\). All remaining coefficients are zero.
+Given a word \(x\) that avoids \(f\), append \(f\) to form \(xf\).
+The first occurrence of \(f\) in \(xf\) starts at or before the
+appended occurrence and ends inside the appended copy. The distance
+\(d\) between the two starting positions lies in \([0,m-1]\), and
+the overlapping positions agree. Cutting \(xf\) immediately after
+its first occurrence gives a word counted by \(B\) followed by the
+length-\(d\) suffix of \(f\).
+
+Conversely, take a word \(v\) counted by \(B\) and such a shift \(d\).
+Appending the length-\(d\) suffix of \(f\) produces an occurrence
+of \(f\) at the end, by the overlap condition. Removing that final
+copy leaves a proper prefix of \(v\), since its length is
+\(\lvert v\rvert+d-m<\lvert v\rvert\). This prefix avoids \(f\) because the first
+occurrence in \(v\) ends at its last position. These two constructions
+are inverse and preserve the multiplicative weights. Hence
+\[
+  BC=\varepsilon z^m A.
+\]
+All these identities hold in the ring of formal power series over
+\(\mathbb Z\). Define
+\begin{equation}\label{eq:inverse}
+  D=C+\varepsilon z^m,\qquad U=D^{-1}.
+\end{equation}
+The inverse exists because \(D(0)=1\). The two identities above give
+\begin{equation}\label{eq:parity-series}
+  A=1-\varepsilon z^m U.
+\end{equation}
+
+\section{The first coefficient of absolute value two}\label{sec:proof}
+
+Suppose the least nonmultiple period \(r\) exists. Then \(p<r\)
+and \(m<p+r\). The latter is a consequence of the Fine--Wilf
+periodicity lemma \cite[Theorem 1.1]{RR}. Here is a direct proof
+of the inequality we need. If \(p+r\le m\), every entry of the
+initial block of length \(p\) agrees with the entry \(r\) positions
+later. Since \(p\) is a period, reduction of the latter indices
+modulo \(p\) shows that the initial block is unchanged by circular
+shift through \(r\bmod p\). The entire word is the corresponding
+truncated repetition. It therefore has the positive period
+\(r\bmod p<p\), a contradiction.
+
+Let \(s\) be the weight of the length-\(p\) suffix of \(f\).
+Every \(kp\le m\) with \(k\ge1\) is a period, and its suffix
+consists of \(k\) copies of the same block of length \(p\).
+Thus its coefficient in \(D\) is \(s^k\). Let \(h\) be the smallest
+multiple of \(p\) strictly greater than \(m\), and let \(R\) collect
+the terms of \(D\) whose degrees are not multiples of \(p\). The
+geometric sum of the other terms gives
+\begin{equation}\label{eq:normalized}
+   (1-sz^p)D=1-s^{h/p}z^h+R-sz^pR.
+\end{equation}
+If \(R\ne0\), its least degree is \(r\), its degree is at most \(m\),
+and all its coefficients belong to \(\{-1,0,1\}\).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+First suppose \(R\ne0\) and write \(E=-s^{h/p}z^h+R-sz^pR\).
+Its least degree is \(r\). Since \(2r>p+r\), the terms involving
+\(E^2\) and higher powers cannot contribute through degree \(p+r\).
+Expanding \eqref{eq:normalized} gives
+\[
+ U=(1-sz^p)(1+E)^{-1}
+   \equiv 1-sz^p+s^{h/p}z^h-R+2sz^pR
+   \pmod {z^{p+r+1}}.
+\]
+In this expansion the terms at degrees \(0,p\), the terms of
+\(R\) at degrees in \([r,m]\), and the term at degree \(h>m\)
+have disjoint supports. The last summand starts at degree \(p+r\).
+Thus every coefficient strictly below that degree has absolute
+value at most \(1\). At degree \(p+r\) the term of degree \(h\)
+cannot contribute, since \(h\) is a multiple of \(p\) and \(p+r\)
+is not. Also \(p+r>m\), so \(R\) itself does not contribute.
+The only contribution is \(2s[z^r]R\), whose absolute value is \(2\).
+Equation~\eqref{eq:parity-series} places the first imbalance at
+degree \(m+p+r\) with the same absolute value.
+
+If \(R=0\), equation~\eqref{eq:normalized} gives
+\[
+  U=\frac{1-sz^p}{1-s^{h/p}z^h}.
+\]
+Its geometric expansion is supported at degrees \(kh\) and
+\(kh+p\), where \(k\ge0\). Since \(0<p<h\), these two sets
+are disjoint, and every coefficient has absolute value at most
+\(1\). Equation~\eqref{eq:parity-series} gives the same bound
+for every \(A_n\).
+\end{proof}
+
+\section{Consequences and an example}
+
+\begin{corollary}\label{cor:conjecture}
+The inequality \(\lvert A_n\rvert\le1\) holds for every \(n\ge0\)
+if and only if \(f\) is a positive power of an unbordered word.
+\end{corollary}
+
+\begin{proof}
+Suppose the inequality holds at every length. By
+Theorem~\ref{thm:main}, every period is a multiple of \(p\).
+Since \(m\) is a period, \(p\mid m\), and \(f\) is a power
+of its prefix \(g\) of length \(p\). If \(g\) had a nonempty
+proper border of length \(b\), then \(f\) would have the same
+border. This would make \(m-b\) a period that is not a multiple
+of \(p\). Thus \(g\) is unbordered, proving the implication
+asked for in Conjecture~5.
+
+For the converse, suppose \(f=g^k\) with \(g\) unbordered and
+write \(q=\lvert g\rvert\). If \(d\) is a period not divisible
+by \(q\), then \(m-d=jq+b\) with \(0<b<q\). The suffix of
+\(f\) of length \(m-d\) starts with the last \(b\) entries of
+\(g\), while the prefix of the same length starts with the
+first \(b\) entries of \(g\). Their equality would give a
+nonempty proper border of \(g\). Thus all periods are
+multiples of \(q\), and \(q\) itself is a period. The second
+case of Theorem~\ref{thm:main} applies. This implication
+also follows from \cite[Theorem 2]{IKR}.
+\end{proof}
+
+\begin{corollary}\label{cor:sharp}
+If an imbalance exists for a forbidden word of length \(m\),
+the first occurs by length \(3m-1\). For every \(m\ge3\), this
+upper bound is attained.
+\end{corollary}
+
+\begin{proof}
+If \(r\) exists, then \(p<r\le m\), which gives \(m+p+r\le3m-1\).
+For \(m\ge3\), the word \(0^{m-2}10\) has just one nonempty
+proper border, of length \(1\). Indeed, a prefix of length
+between \(2\) and \(m-2\) contains only zeros, whereas the
+suffix contains a one. At length \(m-1\) the prefix ends in
+a one and the suffix ends in a zero. Therefore the positive
+periods are \(m-1\) and \(m\), which give equality in the bound.
+For this specific family the threshold can also be read from
+the published recurrence for three-block words with a single
+central one \cite[Section 3, Equation (3)]{IKR}.
+\end{proof}
+
+\paragraph{Example.}
+For \(f=\texttt{01001}\), the positive periods are \(3\) and
+\(5\). The length-\(3\) suffix is \texttt{001}, so \(D=1-z^3+z^5\).
+Write \(u_j=[z^j]U\). Comparing coefficients in \(DU=1\) gives
+\(u_j=u_{j-3}-u_{j-5}\) for \(j>0\), with \(u_0=1\) and
+negative-index terms zero. In particular \(u_3=1\), \(u_5=-1\),
+and \(u_8=-2\). Since \(\varepsilon=1\), the first imbalance is
+\(A_{13}=2\).
+
+\section{Formalization and contributions}
+
+The accompanying formalization uses Lean 4.8.0 and represents
+binary words by \texttt{List Bool}. The main declaration is
+\texttt{ParityWord.parity\_imbalance\_dichotomy}. The formalization
+connects the actual difference of the two avoidance counts to
+signed word weights, proves the first-occurrence decomposition
+and convolution identities, and verifies both cases of
+Theorem~\ref{thm:main}. The implication in Conjecture~5 is also
+formalized as \texttt{ParityWord.unbordered\_power\_of\_balanced}.
+The verification script rebuilds the sources in a clean
+directory using \texttt{--trust=0}. The main declaration depends
+only on \texttt{Classical.choice}, \texttt{propext}, and
+\texttt{Quot.sound}.
+
+Chen-Yu Chu selected the research direction and requested
+verification and formalization. Codex and its AI subagents
+proposed the main derivation, implemented the Lean formalization,
+and drafted the exposition. The Lean kernel checked the formal
+results named above. The sharp-bound corollary has a written proof
+in this manuscript. Independent human peer review remains unrecorded.
+See the \href{https://github.com/poplolioi11/binary-word-parity-lean/tree/v1.0.0}{versioned repository}
+and its \href{https://github.com/poplolioi11/binary-word-parity-lean/blob/v1.0.0/AI-USE.md}{AI use statement}
+for the sources, replay instructions, and full contribution record.
+
+\begin{thebibliography}{9}
+
+\bibitem{IKR}
+A. Ili\'c, S. Klav\v{z}ar, and Y. Rho.
+\newblock Parity index of binary words and powers of prime words.
+\newblock \emph{Electronic Journal of Combinatorics}, 19(3):P44, 2012.
+\newblock \href{https://doi.org/10.37236/2178}{doi:10.37236/2178}.
+
+\bibitem{BMS}
+D. Baccherini, D. Merlini, and R. Sprugnoli.
+\newblock Binary words excluding a pattern and proper Riordan arrays.
+\newblock \emph{Discrete Mathematics}, 307:1021--1037, 2007.
+\newblock \href{https://doi.org/10.1016/j.disc.2006.07.023}{doi:10.1016/j.disc.2006.07.023}.
+
+\bibitem{RR}
+E. Rivals and S. Rahmann.
+\newblock Combinatorics of periods in strings.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 104:95--113, 2003.
+\newblock \href{https://doi.org/10.1016/S0097-3165(03)00123-7}{doi:10.1016/S0097-3165(03)00123-7}.
+
+\end{thebibliography}
+
+\end{document}
